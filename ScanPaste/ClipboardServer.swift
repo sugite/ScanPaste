@@ -24,7 +24,7 @@ final class ClipboardServer: ObservableObject {
     private var listener: NWListener?
     private var sessionID: UUID?
 
-    @Published private(set) var status = "尚未共享"
+    @Published private(set) var status = L10n.string("server.status.not_sharing")
     @Published private(set) var isRunning = false
     @Published private(set) var requestCount = 0
     @Published private(set) var connectionCount = 0
@@ -38,14 +38,14 @@ final class ClipboardServer: ObservableObject {
     }
 
     func startSharing(port: Int) {
-        stop(reason: "正在生成新的分享…")
+        stop(reason: L10n.string("server.status.generating"))
         guard (1...65_535).contains(port), let endpointPort = NWEndpoint.Port(rawValue: UInt16(port)) else {
-            status = "端口无效"
+            status = L10n.string("server.status.invalid_port")
             return
         }
 
         guard let token = Self.makeToken() else {
-            status = "无法生成安全令牌"
+            status = L10n.string("server.status.token_failed")
             return
         }
 
@@ -57,7 +57,7 @@ final class ClipboardServer: ObservableObject {
         activePort = port
         requestCount = 0
         connectionCount = 0
-        log("准备监听 HTTP 0.0.0.0:\(port)，会话有效期 10 分钟")
+        log(L10n.format("server.log.preparing", port))
 
         do {
             let parameters = NWParameters.tcp
@@ -78,16 +78,16 @@ final class ClipboardServer: ObservableObject {
                     switch state {
                     case .ready:
                         self.isRunning = true
-                        self.status = "二维码已就绪"
-                        self.log("HTTP 服务已就绪：0.0.0.0:\(port)")
+                        self.status = L10n.string("server.status.ready")
+                        self.log(L10n.format("server.log.ready", port))
                     case .failed(let error):
                         self.listener = nil
                         self.isRunning = false
-                        self.status = "启动失败：\(error.localizedDescription)"
+                        self.status = L10n.format("server.status.start_failed", error.localizedDescription)
                         self.shareToken = ""
                         self.expiresAt = nil
                         self.activePort = nil
-                        self.log("监听器失败：\(Self.describe(error))")
+                        self.log(L10n.format("server.log.listener_failed", Self.describe(error)))
                     case .cancelled:
                         self.isRunning = false
                     default:
@@ -95,12 +95,12 @@ final class ClipboardServer: ObservableObject {
                     }
                 }
             }
-            status = "正在启动…"
+            status = L10n.string("server.status.starting")
             listener.start(queue: queue)
 
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.sessionDuration) { [weak self] in
                 guard let self, self.sessionID == newSessionID else { return }
-                self.stop(reason: "分享已过期")
+                self.stop(reason: L10n.string("server.status.expired"))
             }
         } catch {
             listener = nil
@@ -108,12 +108,12 @@ final class ClipboardServer: ObservableObject {
             shareToken = ""
             expiresAt = nil
             activePort = nil
-            status = "启动失败：\(error.localizedDescription)"
-            log("创建监听器失败：\(error)")
+            status = L10n.format("server.status.start_failed", error.localizedDescription)
+            log(L10n.format("server.log.create_listener_failed", String(describing: error)))
         }
     }
 
-    func stop(reason: String = "分享已停止") {
+    func stop(reason: String = L10n.string("server.status.stopped")) {
         listener?.cancel()
         listener = nil
         sessionID = nil
@@ -152,7 +152,11 @@ final class ClipboardServer: ObservableObject {
                     switch result {
                     case .success(let data):
                         guard let request = Self.parseRequest(data) else {
-                            self.sendError(status: 400, message: "请求格式无效", over: connection)
+                            self.sendError(
+                                status: 400,
+                                message: L10n.string("web.error.invalid_request"),
+                                over: connection
+                            )
                             return
                         }
                         self.route(
@@ -162,14 +166,14 @@ final class ClipboardServer: ObservableObject {
                             over: connection
                         )
                     case .failure(let error):
-                        self.log("读取 HTTP 请求失败：\(error.localizedDescription)")
+                        self.log(L10n.format("server.log.read_request_failed", error.localizedDescription))
                         connection.cancel()
                     }
                 }
             case .waiting(let error):
-                self.log("连接等待：\(Self.describe(error))")
+                self.log(L10n.format("server.log.connection_waiting", Self.describe(error)))
             case .failed(let error):
-                self.log("连接失败：\(Self.describe(error))")
+                self.log(L10n.format("server.log.connection_failed", Self.describe(error)))
                 connection.cancel()
             default:
                 break
@@ -189,9 +193,18 @@ final class ClipboardServer: ObservableObject {
         over connection: NWConnection
     ) {
         log("\(request.method) \(request.path)")
+        let acceptLanguage = request.headers["accept-language"]
+        let webString: (String) -> String = {
+            L10n.webString($0, acceptLanguage: acceptLanguage)
+        }
 
         guard request.method == "GET" else {
-            sendError(status: 405, message: "仅支持 GET", over: connection, extraHeaders: ["Allow": "GET"])
+            sendError(
+                status: 405,
+                message: webString("web.error.get_only"),
+                over: connection,
+                extraHeaders: ["Allow": "GET"]
+            )
             return
         }
 
@@ -200,12 +213,12 @@ final class ClipboardServer: ObservableObject {
             sendHTTP(
                 status: 200,
                 contentType: "text/html; charset=utf-8",
-                body: Data(Self.mobilePage.utf8),
+                body: Data(Self.mobilePage(acceptLanguage: acceptLanguage).utf8),
                 over: connection
             )
         case "/api/clipboard":
             guard request.headers["x-scanpaste-token"] == expectedToken else {
-                sendError(status: 401, message: "二维码无效，请在 Mac 上重新生成", over: connection)
+                sendError(status: 401, message: webString("web.error.invalid_qr"), over: connection)
                 return
             }
 
@@ -217,13 +230,13 @@ final class ClipboardServer: ObservableObject {
                     let expiresAt = self.expiresAt,
                     expiresAt > Date()
                 else {
-                    self.sendError(status: 410, message: "分享已过期，请在 Mac 上重新生成", over: connection)
+                    self.sendError(status: 410, message: webString("web.error.expired"), over: connection)
                     return
                 }
 
                 let text = NSPasteboard.general.string(forType: .string) ?? ""
                 guard Data(text.utf8).count <= Self.maximumClipboardSize else {
-                    self.sendError(status: 413, message: "剪贴板文本超过 64 KB", over: connection)
+                    self.sendError(status: 413, message: webString("web.error.too_large"), over: connection)
                     return
                 }
 
@@ -231,7 +244,7 @@ final class ClipboardServer: ObservableObject {
                 self.sendJSON(ClipboardResponse(ok: true, text: text, error: nil), status: 200, over: connection)
             }
         default:
-            sendError(status: 404, message: "页面不存在", over: connection)
+            sendError(status: 404, message: webString("web.error.not_found"), over: connection)
         }
     }
 
@@ -354,9 +367,9 @@ final class ClipboardServer: ObservableObject {
         let responseSize = response.count
         connection.send(content: response, completion: .contentProcessed { [weak self] error in
             if let error {
-                self?.log("发送响应失败：\(Self.describe(error))")
+                self?.log(L10n.format("server.log.send_failed", Self.describe(error)))
             } else {
-                self?.log("已响应 \(status)，\(responseSize) 字节")
+                self?.log(L10n.format("server.log.response_sent", status, responseSize))
             }
             connection.cancel()
         })
@@ -399,7 +412,11 @@ final class ClipboardServer: ObservableObject {
     }
 
     private static func describe(_ error: NWError) -> String {
-        "\(String(describing: error))（\(error.localizedDescription)）"
+        L10n.format(
+            "server.network_error_description",
+            String(describing: error),
+            error.localizedDescription
+        )
     }
 }
 
@@ -409,16 +426,25 @@ private enum HTTPServerError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .headersTooLarge: "HTTP 请求头过大"
-        case .incompleteRequest: "HTTP 请求不完整"
+        case .headersTooLarge: L10n.string("server.error.headers_too_large")
+        case .incompleteRequest: L10n.string("server.error.incomplete_request")
         }
     }
 }
 
 private extension ClipboardServer {
-    static let mobilePage = #"""
+    static func mobilePage(acceptLanguage: String?) -> String {
+        let html: (String) -> String = {
+            htmlEscaped(L10n.webString($0, acceptLanguage: acceptLanguage))
+        }
+        let script: (String) -> String = {
+            javascriptLiteral(L10n.webString($0, acceptLanguage: acceptLanguage))
+        }
+        let language = L10n.webLanguageTag(acceptLanguage: acceptLanguage)
+
+        return #"""
     <!doctype html>
-    <html lang="zh-CN">
+    <html lang="\#(language)">
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -509,19 +535,19 @@ private extension ClipboardServer {
       <main>
         <header>
           <div class="brand">ScanPaste</div>
-          <div class="connection"><span class="dot"></span>直连 Mac</div>
+          <div class="connection"><span class="dot"></span>\#(html("web.connection"))</div>
         </header>
         <section class="intro">
-          <h1>把 Mac 文本带到这里。</h1>
-          <p class="lede">需要时再读取，不保存历史。先点刷新获取当前剪贴板，再复制到此设备。</p>
+          <h1>\#(html("web.heading"))</h1>
+          <p class="lede">\#(html("web.lede"))</p>
         </section>
-        <textarea id="content" class="clipboard" readonly aria-label="Mac 剪贴板内容" placeholder="点击下方“刷新”，读取 Mac 当前的文本剪贴板。"></textarea>
+        <textarea id="content" class="clipboard" readonly aria-label="\#(html("web.clipboard_label"))" placeholder="\#(html("web.placeholder"))"></textarea>
         <div class="actions">
-          <button id="refresh" type="button">刷新</button>
-          <button id="copy" class="primary" type="button" disabled>复制到此设备</button>
+          <button id="refresh" type="button">\#(html("web.refresh"))</button>
+          <button id="copy" class="primary" type="button" disabled>\#(html("web.copy"))</button>
         </div>
-        <p id="message" class="message" role="status">二维码将在生成后 10 分钟失效。</p>
-        <footer>内容通过当前局域网直接传输，不经过云端。公共或不可信 Wi‑Fi 上请勿分享敏感文本。</footer>
+        <p id="message" class="message" role="status">\#(html("web.expiry_note"))</p>
+        <footer>\#(html("web.footer"))</footer>
       </main>
       <script>
         const token = decodeURIComponent(location.hash.slice(1));
@@ -536,14 +562,14 @@ private extension ClipboardServer {
         }
 
         if (!token) {
-          report('二维码缺少访问令牌，请在 Mac 上重新生成。', 'error');
+          report(\#(script("web.error.missing_token")), 'error');
           refresh.disabled = true;
         }
 
         refresh.addEventListener('click', async () => {
           refresh.disabled = true;
           refresh.classList.add('busy');
-          report('正在读取 Mac 剪贴板…');
+          report(\#(script("web.reading")));
           try {
             const response = await fetch('/api/clipboard', {
               method: 'GET',
@@ -551,12 +577,12 @@ private extension ClipboardServer {
               headers: { 'X-ScanPaste-Token': token }
             });
             const payload = await response.json();
-            if (!response.ok || !payload.ok) throw new Error(payload.error || '读取失败');
+            if (!response.ok || !payload.ok) throw new Error(payload.error || \#(script("web.error.read_failed")));
             content.value = payload.text || '';
             copy.disabled = false;
-            report(content.value ? '已读取最新文本。' : 'Mac 文本剪贴板目前为空。', 'success');
+            report(content.value ? \#(script("web.read_success")) : \#(script("web.empty")), 'success');
           } catch (error) {
-            report(error.message || '无法连接 Mac，请确认仍在同一局域网。', 'error');
+            report(error.message || \#(script("web.error.connection_failed")), 'error');
           } finally {
             refresh.disabled = false;
             refresh.classList.remove('busy');
@@ -568,7 +594,7 @@ private extension ClipboardServer {
           try {
             if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
               await navigator.clipboard.writeText(text);
-              report('已复制，可以去其他 App 粘贴了。', 'success');
+              report(\#(script("web.copied")), 'success');
               return;
             }
 
@@ -576,19 +602,37 @@ private extension ClipboardServer {
             content.select();
             content.setSelectionRange(0, text.length);
             if (document.execCommand('copy')) {
-              report('已复制，可以去其他 App 粘贴了。', 'success');
+              report(\#(script("web.copied")), 'success');
             } else {
-              report('文本已选中，请长按选区并选择“复制”。', 'error');
+              report(\#(script("web.manual_copy")), 'error');
             }
           } catch (_) {
             content.focus();
             content.select();
             content.setSelectionRange(0, text.length);
-            report('文本已选中，请长按选区并选择“复制”。', 'error');
+            report(\#(script("web.manual_copy")), 'error');
           }
         });
       </script>
     </body>
     </html>
     """#
+    }
+
+    static func htmlEscaped(_ value: String) -> String {
+        value
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+            .replacingOccurrences(of: "'", with: "&#39;")
+    }
+
+    static func javascriptLiteral(_ value: String) -> String {
+        guard let data = try? JSONEncoder().encode(value),
+              let literal = String(data: data, encoding: .utf8) else {
+            return "\"\""
+        }
+        return literal.replacingOccurrences(of: "</", with: "<\\/")
+    }
 }

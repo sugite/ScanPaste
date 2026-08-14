@@ -20,7 +20,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         }
         let hostingController = NSHostingController(rootView: rootView)
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "欢迎使用 ScanPaste"
+        window.title = L10n.string("onboarding.welcome")
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 620, height: 470))
         window.minSize = NSSize(width: 420, height: 360)
@@ -48,9 +48,9 @@ private struct OnboardingView: View {
                     Image(systemName: "doc.on.clipboard.fill")
                         .font(.system(size: 48))
                         .foregroundStyle(.tint)
-                    Text("欢迎使用 ScanPaste")
+                    Text(L10n.string("onboarding.welcome"))
                         .font(.largeTitle.bold())
-                    Text("不安装移动端 App，也能把 Mac 当前文本剪贴板带到手机或平板。")
+                    Text(L10n.string("onboarding.subtitle"))
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -61,7 +61,7 @@ private struct OnboardingView: View {
                     stepsLayout(axis: .vertical)
                 }
 
-                Label("内容仅在你主动刷新时读取；当前版本只通过局域网传输，不保存历史。", systemImage: "lock.shield")
+                Label(L10n.string("onboarding.privacy_note"), systemImage: "lock.shield")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16)
@@ -70,13 +70,13 @@ private struct OnboardingView: View {
                     .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
 
                 VStack(spacing: 8) {
-                    Button("开始使用") {
+                    Button(L10n.string("onboarding.get_started")) {
                         completion()
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
 
-                    Text("ScanPaste 会留在菜单栏，不会显示 Dock 图标。")
+                    Text(L10n.string("onboarding.menu_bar_note"))
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }
@@ -100,20 +100,20 @@ private struct OnboardingView: View {
             OnboardingStep(
                 number: 1,
                 icon: "doc.on.doc",
-                title: "在 Mac 复制",
-                detail: "复制需要带到移动设备的文本"
+                title: L10n.string("onboarding.step1.title"),
+                detail: L10n.string("onboarding.step1.detail")
             )
             OnboardingStep(
                 number: 2,
                 icon: "qrcode.viewfinder",
-                title: "生成并扫码",
-                detail: "从菜单栏生成临时二维码"
+                title: L10n.string("onboarding.step2.title"),
+                detail: L10n.string("onboarding.step2.detail")
             )
             OnboardingStep(
                 number: 3,
                 icon: "ipad.and.iphone",
-                title: "刷新并复制",
-                detail: "在浏览器获取并复制文本"
+                title: L10n.string("onboarding.step3.title"),
+                detail: L10n.string("onboarding.step3.detail")
             )
         }
 

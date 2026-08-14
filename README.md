@@ -1,49 +1,55 @@
 # ScanPaste
 
-ScanPaste 是一个轻量的 macOS 菜单栏 App：在 Mac 上生成临时二维码，手机或平板扫码后即可在浏览器获取 Mac 当前的文本剪贴板。移动设备无需安装 App、键盘扩展或快捷指令。
+[English](README.md) | [简体中文](README.zh-CN.md)
+
+ScanPaste is a lightweight macOS menu bar app that turns your Mac's current text clipboard into a temporary local web page. Scan a QR code with a phone or tablet, open the page in a browser, and fetch the text when you need it—no mobile app, keyboard extension, or shortcut required.
 
 > Scan your Mac clipboard. No mobile app required.
 
-## 当前能力
+## Features
 
-- 原生 SwiftUI 菜单栏界面，不显示 Dock 图标。
-- 首次启动引导和独立设置窗口。
-- 使用 `Network.framework` 在局域网临时提供网页。
-- 每次分享生成新的高强度随机令牌，10 分钟后自动失效。
-- 只有移动设备主动点击“刷新”时才读取 Mac 当前文本剪贴板。
-- 不保存剪贴板历史，不经过云端。
+- Native SwiftUI menu bar interface with no Dock icon.
+- First-run onboarding and a dedicated settings window.
+- Temporary local web page powered by `Network.framework`.
+- A new cryptographically secure random token for every share.
+- Sessions expire automatically after 10 minutes.
+- The Mac clipboard is read only after the mobile device explicitly taps **Refresh**.
+- No clipboard history, disk persistence, cloud service, or analytics.
+- English and Simplified Chinese interfaces.
 
-## 使用方法
+## Usage
 
-1. 使用 Xcode 打开 `ScanPaste.xcodeproj`。
-2. 选择 `ScanPaste` scheme 并运行。
-3. 点击 Mac 菜单栏的剪贴板图标。
-4. 确认局域网地址和端口，点击“生成分享二维码”。
-5. 用手机或平板扫描二维码，在浏览器打开网页。
-6. 点击“刷新”，再点击“复制到此设备”。
-7. 用完后在 Mac 上点击“停止分享”；未手动停止时，会话会在 10 分钟后自动失效。
+1. Open `ScanPaste.xcodeproj` in Xcode.
+2. Select the `ScanPaste` scheme and run the app.
+3. Click the clipboard icon in the Mac menu bar.
+4. Confirm the local address and port, then click **Generate Sharing QR Code**.
+5. Scan the QR code with a phone or tablet and open it in a browser.
+6. Tap **Refresh**, then **Copy to This Device**.
+7. Click **Stop Sharing** when finished. Otherwise, the session expires automatically after 10 minutes.
 
-## 系统要求
+## Requirements
 
-- macOS 15.0 或更高版本
-- Xcode 26 或兼容版本
-- Mac 和移动设备位于能够互相访问的网络
-- iPhone、iPad 或安装现代浏览器的 Android 设备
+- macOS 15.0 or later
+- Xcode 26 or a compatible version for local builds
+- A Mac and mobile device that can reach each other on the same network
+- An iPhone, iPad, Android device, or another device with a modern browser
 
-## 工作方式
+## How It Works
 
-Mac 使用 `NWListener` 监听所选端口，默认端口为 `17891`。二维码 URL 的 fragment 保存会话令牌，因此首次页面请求和常规访问日志不会携带令牌。网页只有在用户点击“刷新”后，才将令牌放入请求头并调用剪贴板接口。
+The Mac uses `NWListener` on the selected port (`17891` by default). The QR code stores the session token in the URL fragment, so the token is not included in the initial HTTP request or ordinary access logs. JavaScript reads the fragment locally and sends the token in the `X-ScanPaste-Token` header only after the user taps **Refresh**.
 
-文本响应上限为 64 KB，页面和接口响应均禁止缓存。本地 HTTP 页面无法稳定使用现代 Clipboard API，因此网页包含跨浏览器复制降级流程。
+Text responses are limited to 64 KB, and both the page and API responses disable caching. Local HTTP pages cannot consistently use the modern Clipboard API, so the page includes cross-browser copy fallbacks and a manual-copy fallback.
 
-更完整的组件说明、安全边界和后续计划见 [架构与路线图](docs/ARCHITECTURE_AND_ROADMAP.md)。
+The mobile page follows the browser's language preference. The macOS app follows the system language.
 
-## 网络与安全
+For component details, security boundaries, and future plans, see [Architecture and Roadmap](docs/ARCHITECTURE_AND_ROADMAP.en.md).
 
-当前版本通过普通 HTTP 在局域网内直连，不经过云端，但传输本身没有加密。同一不可信网络上的攻击者仍可能观察流量，请勿在公共 Wi-Fi 上传递密码、密钥等敏感内容。
+## Network and Security
 
-ScanPaste 保留 Hardened Runtime，但关闭 App Sandbox，以允许来自移动设备的入站连接。当前形态适合本地运行、未签名分发或 Developer ID 分发，不适合直接提交 Mac App Store。
+The current version transfers text directly over plain HTTP on the local network and does not use a cloud service. The connection is not encrypted, so another party on an untrusted network may be able to observe the text. Do not share passwords, private keys, or other sensitive material on public Wi-Fi.
 
-## 项目状态
+ScanPaste keeps Hardened Runtime enabled but disables App Sandbox so it can accept inbound connections from mobile devices. The current architecture is suitable for local development, unsigned distribution, or Developer ID distribution, but not for direct Mac App Store submission.
 
-当前版本聚焦“Mac 到移动设备、文本、主动获取、零移动端安装”这条最小链路。远程 HTTPS 中继和移动设备到 Mac 的主动发送已列入路线图，但不会引入剪贴板历史或静默后台同步。
+## Project Status
+
+The first version intentionally focuses on one small workflow: Mac to mobile device, text only, explicit fetch, and no mobile installation. A remote HTTPS relay and explicit mobile-to-Mac transfer are on the roadmap, while clipboard history and silent background synchronization remain out of scope.

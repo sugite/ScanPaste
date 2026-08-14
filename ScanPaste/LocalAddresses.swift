@@ -11,8 +11,8 @@ enum LocalAddresses {
 
         var displayName: String {
             var annotations: [String] = []
-            if isPrimary { annotations.append("系统主接口") }
-            if isLinkLocal { annotations.append("链路本地") }
+            if isPrimary { annotations.append(L10n.string("network.primary_interface")) }
+            if isLinkLocal { annotations.append(L10n.string("network.link_local")) }
             let suffix = annotations.isEmpty ? "" : " · \(annotations.joined(separator: " · "))"
             return "\(address) · \(interface)\(suffix)"
         }

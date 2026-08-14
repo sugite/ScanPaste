@@ -8,15 +8,15 @@ struct ScanPasteSettingsView: View {
 
     var body: some View {
         Form {
-            Section("通用") {
-                LabeledContent("默认监听端口") {
-                    TextField("端口", value: $serverPort, format: .number)
+            Section(L10n.string("settings.general")) {
+                LabeledContent(L10n.string("settings.default_port")) {
+                    TextField(L10n.string("common.port"), value: $serverPort, format: .number)
                         .multilineTextAlignment(.trailing)
                         .frame(minWidth: 80, idealWidth: 96, maxWidth: 120)
                         .onSubmit(validatePort)
                 }
 
-                Toggle("登录时启动 ScanPaste", isOn: Binding(
+                Toggle(L10n.string("settings.launch_at_login"), isOn: Binding(
                     get: { launchAtLogin },
                     set: updateLaunchAtLogin
                 ))
@@ -28,20 +28,20 @@ struct ScanPasteSettingsView: View {
                 }
             }
 
-            Section("隐私与安全") {
-                Text("本地分享会话使用一次性随机令牌，10 分钟后失效。ScanPaste 不保存剪贴板历史。当前局域网传输使用 HTTP，请仅在可信网络中使用。")
+            Section(L10n.string("settings.privacy_security")) {
+                Text(L10n.string("settings.privacy_description"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Button("重新显示首次引导") {
+                Button(L10n.string("settings.show_onboarding")) {
                     OnboardingWindowController.shared.show()
                 }
             }
 
-            Section("关于") {
-                LabeledContent("版本", value: appVersion)
-                Text("ScanPaste · Scan your Mac clipboard. No mobile app required.")
+            Section(L10n.string("settings.about")) {
+                LabeledContent(L10n.string("settings.version"), value: appVersion)
+                Text(L10n.string("settings.tagline"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -83,7 +83,7 @@ struct ScanPasteSettingsView: View {
             }
             loginItemError = nil
         } catch {
-            loginItemError = "无法更新登录启动项：\(error.localizedDescription)"
+            loginItemError = L10n.format("settings.login_item_error", error.localizedDescription)
         }
 
         launchAtLogin = SMAppService.mainApp.status == .enabled

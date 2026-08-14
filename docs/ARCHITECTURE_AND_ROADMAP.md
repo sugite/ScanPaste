@@ -1,5 +1,7 @@
 # ScanPaste 架构与路线图
 
+[English](ARCHITECTURE_AND_ROADMAP.en.md) | [简体中文](ARCHITECTURE_AND_ROADMAP.md)
+
 本文档描述 ScanPaste 的产品边界、当前局域网实现、计划中的远程中继架构，以及开源后的实施顺序。它既是技术设计说明，也是后续开发清单。
 
 最后更新：2026-08-14
@@ -172,6 +174,7 @@ ScanPaste/
 - [x] 保持菜单栏主入口和无 Dock 图标形态。
 - [x] 增加首次启动引导。
 - [x] 增加设置窗口和登录启动选项。
+- [x] 增加英文和简体中文界面与文档。
 - [x] 更新 README、架构文档和 `.gitignore`。
 - [ ] 选择开源许可证；默认建议 MIT，若更重视专利授权可选 Apache-2.0。
 - [ ] 添加 `LICENSE`、`CONTRIBUTING.md`、行为准则和 Issue 模板。
@@ -185,7 +188,7 @@ ScanPaste/
 - [ ] 改进多网卡地址选择和网络变化后的提示。
 - [ ] 增加端口占用、系统防火墙和客户端隔离的明确错误提示。
 - [ ] 对诊断日志做统一脱敏，提供“一键复制诊断信息”。
-- [ ] 增加中英文界面与 README。
+- [x] 增加英文和简体中文界面与 README。
 - [ ] 建立 GitHub Actions 构建检查。
 - [ ] 使用 Developer ID 签名并公证发行版，提供可校验的 Release 压缩包。
 

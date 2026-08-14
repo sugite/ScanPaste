@@ -54,7 +54,7 @@ private struct ClipboardMenuView: View {
                 setupContent
             }
 
-            DisclosureGroup("连接日志", isExpanded: $showDiagnostics) {
+            DisclosureGroup(L10n.string("menu.connection_log"), isExpanded: $showDiagnostics) {
                 diagnostics
             }
             .font(.caption)
@@ -63,7 +63,7 @@ private struct ClipboardMenuView: View {
             Divider()
 
             HStack(alignment: .firstTextBaseline) {
-                Text("只在移动设备点“刷新”时读取当前文本剪贴板")
+                Text(L10n.string("menu.privacy_note"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -74,8 +74,8 @@ private struct ClipboardMenuView: View {
                     Image(systemName: "gearshape")
                 }
                 .buttonStyle(.plain)
-                .help("ScanPaste 设置")
-                Button("退出") { NSApplication.shared.terminate(nil) }
+                .help(L10n.string("menu.settings_help"))
+                Button(L10n.string("menu.quit")) { NSApplication.shared.terminate(nil) }
             }
         }
         .padding(16)
@@ -110,18 +110,18 @@ private struct ClipboardMenuView: View {
     @ViewBuilder
     private var setupContent: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("移动设备访问地址")
+            Text(L10n.string("menu.mobile_address"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             if addresses.isEmpty {
-                Label("未检测到局域网 IPv4 地址", systemImage: "wifi.exclamationmark")
+                Label(L10n.string("menu.no_local_ipv4"), systemImage: "wifi.exclamationmark")
                     .foregroundStyle(.orange)
             } else if addresses.count == 1, let entry = addresses.first {
                 Text(entry.displayName)
                     .textSelection(.enabled)
             } else {
-                Picker("地址", selection: $selectedAddress) {
+                Picker(L10n.string("menu.address"), selection: $selectedAddress) {
                     ForEach(addresses, id: \.self) { entry in
                         Text(entry.displayName).tag(entry.address)
                     }
@@ -131,7 +131,7 @@ private struct ClipboardMenuView: View {
         }
 
         VStack(alignment: .leading, spacing: 5) {
-            Text("端口")
+            Text(L10n.string("common.port"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             TextField("17891", text: $portText)
@@ -141,14 +141,14 @@ private struct ClipboardMenuView: View {
         Button {
             beginSharing()
         } label: {
-            Label("生成分享二维码", systemImage: "qrcode")
+            Label(L10n.string("menu.generate_qr"), systemImage: "qrcode")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .disabled(effectiveAddress == nil)
 
-        Text("二维码使用一次性随机令牌，10 分钟后自动失效。Mac 与移动设备需要能通过当前局域网互相访问。")
+        Text(L10n.string("menu.qr_security_note"))
             .font(.caption)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -174,16 +174,16 @@ private struct ClipboardMenuView: View {
                     .background(.white, in: RoundedRectangle(cornerRadius: 14))
                     .shadow(color: .black.opacity(0.06), radius: 16, y: 5)
 
-                Text("用手机或平板扫码")
+                Text(L10n.string("menu.scan_with_mobile"))
                     .font(.title3.weight(.semibold))
-                Text("打开网页后，点“刷新”读取 Mac 当前剪贴板")
+                Text(L10n.string("menu.refresh_instruction"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("访问地址")
+                Text(L10n.string("menu.access_address"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text("\(shareURL.scheme ?? "http")://\(shareURL.host ?? ""):\(shareURL.port ?? port)")
@@ -191,17 +191,17 @@ private struct ClipboardMenuView: View {
                     .textSelection(.enabled)
             }
         } else {
-            Label("无法生成二维码，请停止后重试", systemImage: "exclamationmark.triangle")
+            Label(L10n.string("menu.qr_failed"), systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.orange)
         }
 
         HStack {
-            Button("重新生成") { beginSharing() }
+            Button(L10n.string("menu.regenerate")) { beginSharing() }
                 .buttonStyle(.bordered)
-            Button("停止分享", role: .destructive) { server.stop() }
+            Button(L10n.string("menu.stop_sharing"), role: .destructive) { server.stop() }
                 .buttonStyle(.bordered)
             Spacer()
-            Text("已读取 \(server.requestCount) 次")
+            Text(requestCountText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -210,7 +210,7 @@ private struct ClipboardMenuView: View {
     private var diagnostics: some View {
         VStack(alignment: .leading, spacing: 6) {
             ScrollView {
-                Text(server.diagnosticText.isEmpty ? "暂无连接记录" : server.diagnosticText)
+                Text(server.diagnosticText.isEmpty ? L10n.string("menu.no_connection_records") : server.diagnosticText)
                     .font(.system(size: 10, design: .monospaced))
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -219,7 +219,7 @@ private struct ClipboardMenuView: View {
             .padding(7)
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 7))
 
-            Button("清空日志") { server.clearDiagnostics() }
+            Button(L10n.string("menu.clear_log")) { server.clearDiagnostics() }
                 .buttonStyle(.link)
         }
         .padding(.top, 6)
@@ -234,6 +234,11 @@ private struct ClipboardMenuView: View {
     private func remainingText(at date: Date) -> String {
         guard let expiresAt = server.expiresAt else { return "" }
         let seconds = max(0, Int(expiresAt.timeIntervalSince(date)))
-        return String(format: "%d:%02d 后自动停止", seconds / 60, seconds % 60)
+        return L10n.format("menu.auto_stop_countdown", seconds / 60, seconds % 60)
+    }
+
+    private var requestCountText: String {
+        let key = server.requestCount == 1 ? "menu.request_count.one" : "menu.request_count.other"
+        return L10n.format(key, server.requestCount)
     }
 }
