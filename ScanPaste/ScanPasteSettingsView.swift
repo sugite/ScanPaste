@@ -12,7 +12,7 @@ struct ScanPasteSettingsView: View {
                 LabeledContent("默认监听端口") {
                     TextField("端口", value: $serverPort, format: .number)
                         .multilineTextAlignment(.trailing)
-                        .frame(width: 90)
+                        .frame(minWidth: 80, idealWidth: 96, maxWidth: 120)
                         .onSubmit(validatePort)
                 }
 
@@ -48,7 +48,14 @@ struct ScanPasteSettingsView: View {
         }
         .formStyle(.grouped)
         .padding(4)
-        .frame(width: 480, height: 360)
+        .frame(
+            minWidth: 420,
+            idealWidth: 520,
+            maxWidth: .infinity,
+            minHeight: 320,
+            idealHeight: 420,
+            maxHeight: .infinity
+        )
         .onAppear {
             launchAtLogin = SMAppService.mainApp.status == .enabled
             validatePort()

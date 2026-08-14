@@ -15,10 +15,13 @@ struct ScanPasteApp: App {
         Settings {
             ScanPasteSettingsView()
         }
+        .defaultSize(width: 520, height: 420)
+        .windowResizability(.contentMinSize)
     }
 }
 
 private struct ClipboardMenuView: View {
+    @Environment(\.openSettings) private var openSettings
     @ObservedObject var server: ClipboardServer
     @AppStorage("serverPort") private var port = 17_891
     @State private var portText = "17891"
@@ -64,15 +67,19 @@ private struct ClipboardMenuView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                SettingsLink {
+                Button {
+                    openSettings()
+                    NSApplication.shared.activate(ignoringOtherApps: true)
+                } label: {
                     Image(systemName: "gearshape")
                 }
+                .buttonStyle(.plain)
                 .help("ScanPaste 设置")
                 Button("退出") { NSApplication.shared.terminate(nil) }
             }
         }
         .padding(16)
-        .frame(width: 390)
+        .frame(minWidth: 340, idealWidth: 390, maxWidth: 460)
         .onAppear {
             portText = String(port)
             if selectedAddress.isEmpty {
@@ -111,12 +118,12 @@ private struct ClipboardMenuView: View {
                 Label("未检测到局域网 IPv4 地址", systemImage: "wifi.exclamationmark")
                     .foregroundStyle(.orange)
             } else if addresses.count == 1, let entry = addresses.first {
-                Text("\(entry.address) · \(entry.interface)")
+                Text(entry.displayName)
                     .textSelection(.enabled)
             } else {
                 Picker("地址", selection: $selectedAddress) {
                     ForEach(addresses, id: \.self) { entry in
-                        Text("\(entry.address) · \(entry.interface)").tag(entry.address)
+                        Text(entry.displayName).tag(entry.address)
                     }
                 }
                 .labelsHidden()
@@ -155,8 +162,15 @@ private struct ClipboardMenuView: View {
                     .interpolation(.none)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 210, height: 210)
-                    .padding(24)
+                    .frame(
+                        minWidth: 160,
+                        idealWidth: 210,
+                        maxWidth: 230,
+                        minHeight: 160,
+                        idealHeight: 210,
+                        maxHeight: 230
+                    )
+                    .padding(20)
                     .background(.white, in: RoundedRectangle(cornerRadius: 14))
                     .shadow(color: .black.opacity(0.06), radius: 16, y: 5)
 
@@ -201,7 +215,7 @@ private struct ClipboardMenuView: View {
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(height: 95)
+            .frame(minHeight: 72, idealHeight: 95, maxHeight: 150)
             .padding(7)
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 7))
 

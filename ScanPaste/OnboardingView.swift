@@ -21,9 +21,9 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         let hostingController = NSHostingController(rootView: rootView)
         let window = NSWindow(contentViewController: hostingController)
         window.title = "欢迎使用 ScanPaste"
-        window.styleMask = [.titled, .closable, .miniaturizable]
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 620, height: 470))
-        window.minSize = NSSize(width: 560, height: 430)
+        window.minSize = NSSize(width: 420, height: 360)
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
@@ -42,60 +42,86 @@ private struct OnboardingView: View {
     let completion: () -> Void
 
     var body: some View {
-        VStack(spacing: 24) {
-            VStack(spacing: 10) {
-                Image(systemName: "doc.on.clipboard.fill")
-                    .font(.system(size: 48))
-                    .foregroundStyle(.tint)
-                Text("欢迎使用 ScanPaste")
-                    .font(.largeTitle.bold())
-                Text("不安装 iPhone App，也能把 Mac 当前文本剪贴板带到手机。")
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-            }
-
-            HStack(alignment: .top, spacing: 14) {
-                OnboardingStep(
-                    number: 1,
-                    icon: "doc.on.doc",
-                    title: "在 Mac 复制",
-                    detail: "复制需要带到手机的文本"
-                )
-                OnboardingStep(
-                    number: 2,
-                    icon: "qrcode.viewfinder",
-                    title: "生成并扫码",
-                    detail: "从菜单栏生成临时二维码"
-                )
-                OnboardingStep(
-                    number: 3,
-                    icon: "iphone",
-                    title: "刷新并复制",
-                    detail: "在 Safari 获取并复制文本"
-                )
-            }
-
-            Label("内容仅在你主动刷新时读取；当前版本只通过局域网传输，不保存历史。", systemImage: "lock.shield")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
-
-            VStack(spacing: 8) {
-                Button("开始使用") {
-                    completion()
+        ScrollView {
+            VStack(spacing: 24) {
+                VStack(spacing: 10) {
+                    Image(systemName: "doc.on.clipboard.fill")
+                        .font(.system(size: 48))
+                        .foregroundStyle(.tint)
+                    Text("欢迎使用 ScanPaste")
+                        .font(.largeTitle.bold())
+                    Text("不安装 iPhone App，也能把 Mac 当前文本剪贴板带到手机。")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
 
-                Text("ScanPaste 会留在菜单栏，不会显示 Dock 图标。")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                ViewThatFits(in: .horizontal) {
+                    stepsLayout(axis: .horizontal)
+                    stepsLayout(axis: .vertical)
+                }
+
+                Label("内容仅在你主动刷新时读取；当前版本只通过局域网传输，不保存历史。", systemImage: "lock.shield")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity)
+                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+
+                VStack(spacing: 8) {
+                    Button("开始使用") {
+                        completion()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+
+                    Text("ScanPaste 会留在菜单栏，不会显示 Dock 图标。")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
             }
+            .padding(34)
+            .frame(maxWidth: .infinity)
         }
-        .padding(34)
-        .frame(minWidth: 560, minHeight: 430)
+        .frame(
+            minWidth: 420,
+            idealWidth: 620,
+            maxWidth: .infinity,
+            minHeight: 360,
+            idealHeight: 470,
+            maxHeight: .infinity
+        )
+    }
+
+    @ViewBuilder
+    private func stepsLayout(axis: Axis) -> some View {
+        let steps = Group {
+            OnboardingStep(
+                number: 1,
+                icon: "doc.on.doc",
+                title: "在 Mac 复制",
+                detail: "复制需要带到手机的文本"
+            )
+            OnboardingStep(
+                number: 2,
+                icon: "qrcode.viewfinder",
+                title: "生成并扫码",
+                detail: "从菜单栏生成临时二维码"
+            )
+            OnboardingStep(
+                number: 3,
+                icon: "iphone",
+                title: "刷新并复制",
+                detail: "在 Safari 获取并复制文本"
+            )
+        }
+
+        if axis == .horizontal {
+            HStack(alignment: .top, spacing: 14) { steps }
+        } else {
+            VStack(spacing: 18) { steps }
+        }
     }
 }
 
