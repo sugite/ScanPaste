@@ -1,0 +1,16 @@
+.DS_Store
+
+# Xcode user data and build products
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+
+# Local distribution artifacts
+dist/
+*.xcarchive
+
+# Swift Package Manager
+.swiftpm/
+Package.resolved
