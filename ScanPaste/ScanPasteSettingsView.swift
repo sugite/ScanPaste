@@ -41,7 +41,7 @@ struct ScanPasteSettingsView: View {
 
             Section("关于") {
                 LabeledContent("版本", value: appVersion)
-                Text("ScanPaste · Scan your Mac clipboard. No iPhone app required.")
+                Text("ScanPaste · Scan your Mac clipboard. No mobile app required.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

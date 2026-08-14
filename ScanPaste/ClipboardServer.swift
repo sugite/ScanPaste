@@ -204,7 +204,7 @@ final class ClipboardServer: ObservableObject {
                 over: connection
             )
         case "/api/clipboard":
-            guard request.headers["x-pastecontrol-token"] == expectedToken else {
+            guard request.headers["x-scanpaste-token"] == expectedToken else {
                 sendError(status: 401, message: "二维码无效，请在 Mac 上重新生成", over: connection)
                 return
             }
@@ -513,12 +513,12 @@ private extension ClipboardServer {
         </header>
         <section class="intro">
           <h1>把 Mac 文本带到这里。</h1>
-          <p class="lede">需要时再读取，不保存历史。先点刷新获取当前剪贴板，再复制到 iPhone。</p>
+          <p class="lede">需要时再读取，不保存历史。先点刷新获取当前剪贴板，再复制到此设备。</p>
         </section>
         <textarea id="content" class="clipboard" readonly aria-label="Mac 剪贴板内容" placeholder="点击下方“刷新”，读取 Mac 当前的文本剪贴板。"></textarea>
         <div class="actions">
           <button id="refresh" type="button">刷新</button>
-          <button id="copy" class="primary" type="button" disabled>复制到 iPhone</button>
+          <button id="copy" class="primary" type="button" disabled>复制到此设备</button>
         </div>
         <p id="message" class="message" role="status">二维码将在生成后 10 分钟失效。</p>
         <footer>内容通过当前局域网直接传输，不经过云端。公共或不可信 Wi‑Fi 上请勿分享敏感文本。</footer>

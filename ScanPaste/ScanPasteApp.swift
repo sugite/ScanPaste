@@ -63,7 +63,7 @@ private struct ClipboardMenuView: View {
             Divider()
 
             HStack(alignment: .firstTextBaseline) {
-                Text("只在手机点“刷新”时读取当前文本剪贴板")
+                Text("只在移动设备点“刷新”时读取当前文本剪贴板")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -110,7 +110,7 @@ private struct ClipboardMenuView: View {
     @ViewBuilder
     private var setupContent: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("手机访问地址")
+            Text("移动设备访问地址")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -148,7 +148,7 @@ private struct ClipboardMenuView: View {
         .controlSize(.large)
         .disabled(effectiveAddress == nil)
 
-        Text("二维码使用一次性随机令牌，10 分钟后自动失效。Mac 与手机需要能通过当前局域网互相访问。")
+        Text("二维码使用一次性随机令牌，10 分钟后自动失效。Mac 与移动设备需要能通过当前局域网互相访问。")
             .font(.caption)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -174,7 +174,7 @@ private struct ClipboardMenuView: View {
                     .background(.white, in: RoundedRectangle(cornerRadius: 14))
                     .shadow(color: .black.opacity(0.06), radius: 16, y: 5)
 
-                Text("用 iPhone 相机扫码")
+                Text("用手机或平板扫码")
                     .font(.title3.weight(.semibold))
                 Text("打开网页后，点“刷新”读取 Mac 当前剪贴板")
                     .font(.caption)

@@ -50,7 +50,7 @@ private struct OnboardingView: View {
                         .foregroundStyle(.tint)
                     Text("欢迎使用 ScanPaste")
                         .font(.largeTitle.bold())
-                    Text("不安装 iPhone App，也能把 Mac 当前文本剪贴板带到手机。")
+                    Text("不安装移动端 App，也能把 Mac 当前文本剪贴板带到手机或平板。")
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -101,7 +101,7 @@ private struct OnboardingView: View {
                 number: 1,
                 icon: "doc.on.doc",
                 title: "在 Mac 复制",
-                detail: "复制需要带到手机的文本"
+                detail: "复制需要带到移动设备的文本"
             )
             OnboardingStep(
                 number: 2,
@@ -111,9 +111,9 @@ private struct OnboardingView: View {
             )
             OnboardingStep(
                 number: 3,
-                icon: "iphone",
+                icon: "ipad.and.iphone",
                 title: "刷新并复制",
-                detail: "在 Safari 获取并复制文本"
+                detail: "在浏览器获取并复制文本"
             )
         }
 
