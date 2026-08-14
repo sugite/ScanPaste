@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Validate release tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tags must use v<major>.<minor>.<patch>, for example v1.0.0." >&2
+            exit 64
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "The tagged commit must already be part of main." >&2
+            exit 1
+          fi
+
+      - name: Run tests
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ScanPaste.xcodeproj \
+            -scheme ScanPaste \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/ScanPasteTestDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            test
+
+      - name: Build release archive
+        id: package
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash Scripts/package-release.sh "$GITHUB_REF_NAME" "$RUNNER_TEMP/release"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "${{ steps.package.outputs.archive_path }}" \
+            "${{ steps.package.outputs.checksum_path }}" \
+            --verify-tag \
+            --title "ScanPaste $GITHUB_REF_NAME" \
+            --generate-notes
