@@ -1,4 +1,5 @@
 .DS_Store
+/docs/
 
 # Xcode user data and build products
 xcuserdata/

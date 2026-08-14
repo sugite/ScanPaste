@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-ScanPaste is a lightweight macOS menu bar app that turns your Mac's current text clipboard into a temporary local web page. Scan a QR code with a phone or tablet, open the page in a browser, and fetch the text when you need it—no mobile app, keyboard extension, or shortcut required.
+ScanPaste is a lightweight macOS menu bar app that turns your Mac's recent text clipboard into a temporary local web page. Scan a QR code with a phone or tablet, open the page in a browser, and fetch up to 10 recent items—no mobile app, keyboard extension, or shortcut required.
 
 > Scan your Mac clipboard. No mobile app required.
 
@@ -13,8 +13,8 @@ ScanPaste is a lightweight macOS menu bar app that turns your Mac's current text
 - Temporary local web page powered by `Network.framework`.
 - A new cryptographically secure random token for every share.
 - Sessions expire automatically after 10 minutes.
-- The Mac clipboard is read only after the mobile device explicitly taps **Refresh**.
-- No clipboard history, disk persistence, cloud service, or analytics.
+- Watches clipboard changes while ScanPaste runs and keeps up to 10 recent text items in memory.
+- Clipboard history is cleared on quit, with no disk persistence, cloud service, or analytics.
 - English and Simplified Chinese interfaces.
 
 ## Usage
@@ -24,7 +24,7 @@ ScanPaste is a lightweight macOS menu bar app that turns your Mac's current text
 3. Click the clipboard icon in the Mac menu bar.
 4. Confirm the local address and port, then click **Generate Sharing QR Code**.
 5. Scan the QR code with a phone or tablet and open it in a browser.
-6. Tap **Refresh**, then **Copy to This Device**.
+6. Tap **Refresh**, then tap **Copy** beside the item you need.
 7. Click **Stop Sharing** when finished. Otherwise, the session expires automatically after 10 minutes.
 
 ## Requirements
@@ -36,13 +36,11 @@ ScanPaste is a lightweight macOS menu bar app that turns your Mac's current text
 
 ## How It Works
 
-The Mac uses `NWListener` on the selected port (`17891` by default). The QR code stores the session token in the URL fragment, so the token is not included in the initial HTTP request or ordinary access logs. JavaScript reads the fragment locally and sends the token in the `X-ScanPaste-Token` header only after the user taps **Refresh**.
+The Mac uses `NSPasteboard.changeCount` to detect changes while ScanPaste is running and keeps a deduplicated, newest-first list in memory. `NWListener` serves that list on the selected port (`17891` by default). The QR code stores the session token in the URL fragment, so the token is not included in the initial HTTP request or ordinary access logs. JavaScript reads the fragment locally and sends the token in the `X-ScanPaste-Token` header only after the user taps **Refresh**.
 
-Text responses are limited to 64 KB, and both the page and API responses disable caching. Local HTTP pages cannot consistently use the modern Clipboard API, so the page includes cross-browser copy fallbacks and a manual-copy fallback.
+Each stored text item is limited to 1 MiB, and both the page and API responses disable caching. Local HTTP pages cannot consistently use the modern Clipboard API, so the page includes cross-browser copy fallbacks and a manual-copy fallback.
 
 The mobile page follows the browser's language preference. The macOS app follows the system language.
-
-For component details, security boundaries, and future plans, see [Architecture and Roadmap](docs/ARCHITECTURE_AND_ROADMAP.en.md).
 
 ## Network and Security
 
@@ -52,4 +50,8 @@ ScanPaste keeps Hardened Runtime enabled but disables App Sandbox so it can acce
 
 ## Project Status
 
-The first version intentionally focuses on one small workflow: Mac to mobile device, text only, explicit fetch, and no mobile installation. A remote HTTPS relay and explicit mobile-to-Mac transfer are on the roadmap, while clipboard history and silent background synchronization remain out of scope.
+The first version intentionally focuses on one small workflow: Mac to mobile device, text only, explicit fetch, and no mobile installation. The recent list is intentionally bounded and memory-only; persistent clipboard management remains out of scope. A remote HTTPS relay and explicit mobile-to-Mac transfer are on the roadmap.
+
+## License
+
+ScanPaste is available under the [MIT License](LICENSE).
