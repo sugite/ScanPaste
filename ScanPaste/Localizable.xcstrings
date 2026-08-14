@@ -1,22 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@://%@:%lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@://%2$@:%3$lld"
-          }
-        }
-      }
-    },
-    "%lld" : {
-
-    },
-    "17891" : {
-
-    },
     "common.port" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -193,13 +177,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keeps up to 10 text items in memory while ScanPaste runs"
+            "value" : "Keeps up to 10 text, image, or file entries in memory while ScanPaste runs"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ScanPaste 运行期间仅在内存保留最近 10 条文本"
+            "value" : "ScanPaste 运行期间仅在内存保留最近 10 条文本、图片或文件记录"
           }
         }
       }
@@ -227,13 +211,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The QR code uses a one-time random token and expires after 10 minutes. The Mac and mobile device must be able to reach each other on the local network."
+            "value" : "The QR code uses a one-time random token and expires after 30 minutes. Do not share the QR code or its screenshot. The Mac and mobile device must be able to reach each other on the local network."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "二维码使用一次性随机令牌，10 分钟后自动失效。Mac 与移动设备需要能通过当前局域网互相访问。"
+            "value" : "二维码使用一次性随机令牌，30 分钟后自动失效。请勿转发二维码或其截图。Mac 与移动设备需要能通过当前局域网互相访问。"
           }
         }
       }
@@ -261,13 +245,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the page and tap “Refresh” to view the 10 most recent text items"
+            "value" : "Open the page and tap “Refresh” to view the 10 most recent clipboard entries"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开网页后，点“刷新”查看最近 10 条文本"
+            "value" : "打开网页后，点“刷新”查看最近 10 条剪贴板记录"
           }
         }
       }
@@ -289,36 +273,37 @@
         }
       }
     },
-    "menu.request_count.one" : {
+    "menu.request_count" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read %d time"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Read %lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Read %lld times"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已读取 %d 次"
-          }
-        }
-      }
-    },
-    "menu.request_count.other" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read %d times"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已读取 %d 次"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已读取 %lld 次"
+                }
+              }
+            }
           }
         }
       }
@@ -595,9 +580,6 @@
         }
       }
     },
-    "ScanPaste" : {
-
-    },
     "server.error.headers_too_large" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -706,13 +688,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preparing HTTP listener on 0.0.0.0:%d; session expires in 10 minutes"
+            "value" : "Preparing HTTP listener on 0.0.0.0:%d; session expires in 30 minutes"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "准备监听 HTTP 0.0.0.0:%d，会话有效期 10 分钟"
+            "value" : "准备监听 HTTP 0.0.0.0:%d，会话有效期 30 分钟"
           }
         }
       }
@@ -1046,13 +1028,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local sharing sessions use a one-time random token and expire after 10 minutes. ScanPaste keeps up to 10 text items in memory while running and clears them on quit. Local-network transfers currently use HTTP; use ScanPaste only on trusted networks."
+            "value" : "Local sharing sessions use a one-time random token and expire after 30 minutes. ScanPaste keeps up to 10 text items in memory while running and clears them on quit. Local-network transfers currently use HTTP; use ScanPaste only on trusted networks."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本地分享会话使用一次性随机令牌，10 分钟后失效。ScanPaste 运行期间最多在内存保留 10 条文本，退出即清空。当前局域网传输使用 HTTP，请仅在可信网络中使用。"
+            "value" : "本地分享会话使用一次性随机令牌，30 分钟后失效。ScanPaste 运行期间最多在内存保留 10 条文本，退出即清空。当前局域网传输使用 HTTP，请仅在可信网络中使用。"
           }
         }
       }
@@ -1108,6 +1090,20 @@
         }
       }
     },
+    "settings.open_logs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Log Folder" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开日志目录" } }
+      }
+    },
+    "settings.log_retention" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Logs are split by day and kept for up to 7 days. Clipboard content, access tokens, and full file paths are never logged." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "日志按天分割并最多保留 7 天，不记录剪贴板内容、访问令牌和完整文件路径。" } }
+      }
+    },
     "settings.version" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1121,23 +1117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本"
-          }
-        }
-      }
-    },
-    "web.clipboard_label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac clipboard content"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac 剪贴板内容"
           }
         }
       }
@@ -1159,53 +1138,19 @@
         }
       }
     },
-    "web.copied" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copied. You can paste it into another app."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已复制，可以去其他 App 粘贴了。"
-          }
-        }
-      }
-    },
-    "web.copy" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy to This Device"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "复制到此设备"
-          }
-        }
-      }
-    },
     "web.empty" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Mac text clipboard is empty."
+            "value" : "No supported clipboard history is available yet."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac 文本剪贴板目前为空。"
+            "value" : "目前还没有支持的剪贴板记录。"
           }
         }
       }
@@ -1369,13 +1314,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The QR code expires 10 minutes after generation."
+            "value" : "The QR code expires 30 minutes after generation."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "二维码将在生成后 10 分钟失效。"
+            "value" : "二维码将在生成后 30 分钟失效。"
           }
         }
       }
@@ -1386,13 +1331,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Content is transferred directly over the current local network and never passes through the cloud. Do not share sensitive text on public or untrusted Wi-Fi."
+            "value" : "Content is transferred directly over the current local network and never passes through the cloud. Avoid sharing sensitive content on untrusted Wi-Fi."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内容通过当前局域网直接传输，不经过云端。公共或不可信 Wi‑Fi 上请勿分享敏感文本。"
+            "value" : "内容通过当前局域网直接传输，不经过云端。不可信 Wi‑Fi 上请勿分享敏感内容。"
           }
         }
       }
@@ -1403,13 +1348,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bring your Mac text here."
+            "value" : "Bring your Mac clipboard here"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把 Mac 文本带到这里。"
+            "value" : "把 Mac 剪贴板带到这里"
           }
         }
       }
@@ -1437,13 +1382,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No text history yet. Copy text on your Mac while ScanPaste is running, then refresh."
+            "value" : "No history yet. Copy text, an image, or files on your Mac, then refresh."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还没有文本记录。请在 ScanPaste 运行期间复制文本，然后刷新。"
+            "value" : "还没有记录。请在 Mac 上复制文本、图片或文件，然后刷新。"
           }
         }
       }
@@ -1505,13 +1450,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refresh to view up to 10 recent text items, then copy the one you need. History stays in Mac memory and clears on quit."
+            "value" : "Refresh to view up to 10 recent text, image, or file entries. History stays in Mac memory and clears on quit."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刷新可查看最近 10 条文本，再复制需要的一条。历史只保留在 Mac 内存中，退出即清空。"
+            "value" : "刷新可查看最近 10 条文本、图片或文件记录。历史只保留在 Mac 内存中，退出即清空。"
           }
         }
       }
@@ -1548,6 +1493,111 @@
             "value" : "点击下方“刷新”，读取 Mac 当前的文本剪贴板。"
           }
         }
+      }
+    },
+    "web.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭" } }
+      }
+    },
+    "web.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Text" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文本" } }
+      }
+    },
+    "web.image" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Image" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "图片" } }
+      }
+    },
+    "web.files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Files" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件" } }
+      }
+    },
+    "web.open_image" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Image" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开原图" } }
+      }
+    },
+    "web.share_image" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share Image" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "分享图片" } }
+      }
+    },
+    "web.download_image" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Download Image" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "下载图片" } }
+      }
+    },
+    "web.download" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Download" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "下载" } }
+      }
+    },
+    "web.image_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Touch and hold the image to save it to Photos, or use Download to save it to Files." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "长按图片可存入相册，也可以下载到“文件”中。" } }
+      }
+    },
+    "web.image_load_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unable to load this image." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "图片加载失败。" } }
+      }
+    },
+    "web.preparing_download" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preparing download…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在准备下载…" } }
+      }
+    },
+    "web.download_started" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Download started" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已开始下载" } }
+      }
+    },
+    "web.error.file_unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The file is missing or changed. Copy it again on your Mac." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件已移动、删除或发生变化，请在 Mac 上重新复制。" } }
+      }
+    },
+    "web.error.image_too_large" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The clipboard image exceeds 15 MiB." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "剪贴板图片超过 15 MiB。" } }
+      }
+    },
+    "web.error.unsupported_files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Folders or unsupported items were skipped. Up to 20 regular files are shown." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已跳过文件夹或不支持的项目，最多展示 20 个普通文件。" } }
       }
     },
     "web.read_success" : {

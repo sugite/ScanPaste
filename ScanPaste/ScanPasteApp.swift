@@ -7,8 +7,14 @@ struct ScanPasteApp: App {
     @StateObject private var server = ClipboardServer()
 
     var body: some Scene {
-        MenuBarExtra("ScanPaste", systemImage: "doc.on.clipboard") {
+        MenuBarExtra {
             ClipboardMenuView(server: server)
+        } label: {
+            Label {
+                Text(verbatim: "ScanPaste")
+            } icon: {
+                Image(systemName: "doc.on.clipboard")
+            }
         }
         .menuBarExtraStyle(.window)
 
@@ -24,7 +30,7 @@ private struct ClipboardMenuView: View {
     @Environment(\.openSettings) private var openSettings
     @ObservedObject var server: ClipboardServer
     @AppStorage("serverPort") private var port = 17_891
-    @State private var portText = "17891"
+    @State private var portText = String(17_891)
     @State private var selectedAddress = ""
     @State private var showDiagnostics = false
 
@@ -134,7 +140,7 @@ private struct ClipboardMenuView: View {
             Text(L10n.string("common.port"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            TextField("17891", text: $portText)
+            TextField(String(17_891), text: $portText)
                 .textFieldStyle(.roundedBorder)
         }
 
@@ -179,6 +185,10 @@ private struct ClipboardMenuView: View {
                 Text(L10n.string("menu.refresh_instruction"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Label(L10n.string("menu.qr_security_note"), systemImage: "lock.shield")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)
 
@@ -186,7 +196,7 @@ private struct ClipboardMenuView: View {
                 Text(L10n.string("menu.access_address"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("\(shareURL.scheme ?? "http")://\(shareURL.host ?? ""):\(shareURL.port ?? port)")
+                Text(displayAddress(for: shareURL))
                     .font(.system(.callout, design: .monospaced))
                     .textSelection(.enabled)
             }
@@ -238,7 +248,10 @@ private struct ClipboardMenuView: View {
     }
 
     private var requestCountText: String {
-        let key = server.requestCount == 1 ? "menu.request_count.one" : "menu.request_count.other"
-        return L10n.format(key, server.requestCount)
+        L10n.requestCount(server.requestCount)
+    }
+
+    private func displayAddress(for url: URL) -> String {
+        "\(url.scheme ?? "http")://\(url.host ?? ""):\(url.port ?? port)"
     }
 }

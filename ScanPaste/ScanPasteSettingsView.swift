@@ -37,6 +37,14 @@ struct ScanPasteSettingsView: View {
                 Button(L10n.string("settings.show_onboarding")) {
                     OnboardingWindowController.shared.show()
                 }
+
+                Button(L10n.string("settings.open_logs")) {
+                    AppLogger.shared.revealInFinder()
+                }
+
+                Text(L10n.string("settings.log_retention"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section(L10n.string("settings.about")) {

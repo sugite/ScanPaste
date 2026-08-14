@@ -15,6 +15,23 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="image-dialog" class="image-dialog">
+    <div class="dialog-head">
+      <div>
+        <strong id="dialog-title"></strong>
+        <span id="dialog-meta"></span>
+      </div>
+      <button id="dialog-close" class="dialog-close" type="button">×</button>
+    </div>
+    <div class="dialog-canvas">
+      <img id="dialog-image" alt="">
+    </div>
+    <p id="dialog-hint" class="dialog-hint"></p>
+    <div class="dialog-actions">
+      <button id="dialog-share" type="button" hidden></button>
+      <button id="dialog-download" class="primary-action" type="button"></button>
+    </div>
+  </dialog>
 
   <main id="app" hidden>
     <header>

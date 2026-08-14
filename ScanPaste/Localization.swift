@@ -9,6 +9,11 @@ enum L10n {
         String(format: string(key), locale: .current, arguments: arguments)
     }
 
+    static func requestCount(_ count: Int) -> String {
+        let format = String(localized: "menu.request_count")
+        return String.localizedStringWithFormat(format, count)
+    }
+
     static func webString(_ key: String, acceptLanguage: String?) -> String {
         webBundle(acceptLanguage: acceptLanguage)
             .localizedString(forKey: key, value: nil, table: nil)

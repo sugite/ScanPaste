@@ -139,7 +139,7 @@ private struct OnboardingStep: View {
                     .frame(width: 58, height: 58)
                     .background(.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 14))
 
-                Text("\(number)")
+                Text(verbatim: String(number))
                     .font(.caption2.bold())
                     .foregroundStyle(.white)
                     .frame(width: 20, height: 20)

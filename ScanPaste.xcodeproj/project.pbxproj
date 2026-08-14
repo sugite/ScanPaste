@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		C0DE000A000000000000000A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B8E60483302DC6C5007BA993 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B9C20007302E000200000007;
+			remoteInfo = ScanPaste;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		B9C20001302E000200000001 /* ScanPaste.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScanPaste.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0DE00010000000000000001 /* ScanPasteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScanPasteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -29,10 +40,22 @@
 			path = ScanPaste;
 			sourceTree = "<group>";
 		};
+		C0DE00020000000000000002 /* ScanPasteTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ScanPasteTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		B9C20004302E000200000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE00030000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -46,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				B9C20003302E000200000003 /* ScanPaste */,
+				C0DE00020000000000000002 /* ScanPasteTests */,
 				B8E6048C302DC6C5007BA993 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				B9C20001302E000200000001 /* ScanPaste.app */,
+				C0DE00010000000000000001 /* ScanPasteTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -83,6 +108,29 @@
 			productReference = B9C20001302E000200000001 /* ScanPaste.app */;
 			productType = "com.apple.product-type.application";
 		};
+		C0DE00060000000000000006 /* ScanPasteTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0DE00070000000000000007 /* Build configuration list for PBXNativeTarget "ScanPasteTests" */;
+			buildPhases = (
+				C0DE00050000000000000005 /* Sources */,
+				C0DE00030000000000000003 /* Frameworks */,
+				C0DE00040000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0DE000B000000000000000B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C0DE00020000000000000002 /* ScanPasteTests */,
+			);
+			name = ScanPasteTests;
+			packageProductDependencies = (
+			);
+			productName = ScanPasteTests;
+			productReference = C0DE00010000000000000001 /* ScanPasteTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -95,6 +143,10 @@
 				TargetAttributes = {
 					B9C20007302E000200000007 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					C0DE00060000000000000006 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = B9C20007302E000200000007;
 					};
 				};
 			};
@@ -114,12 +166,20 @@
 			projectRoot = "";
 			targets = (
 				B9C20007302E000200000007 /* ScanPaste */,
+				C0DE00060000000000000006 /* ScanPasteTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		B9C20006302E000200000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE00040000000000000004 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -136,7 +196,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0DE00050000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C0DE000B000000000000000B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B9C20007302E000200000007 /* ScanPaste */;
+			targetProxy = C0DE000A000000000000000A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		B8E604A1302DC6C6007BA993 /* Debug */ = {
@@ -312,6 +387,36 @@
 			};
 			name = Release;
 		};
+		C0DE00080000000000000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sugite.ScanPasteTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ScanPaste.app/Contents/MacOS/ScanPaste";
+			};
+			name = Debug;
+		};
+		C0DE00090000000000000009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sugite.ScanPasteTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ScanPaste.app/Contents/MacOS/ScanPaste";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -329,6 +434,15 @@
 			buildConfigurations = (
 				B9C20008302E000200000008 /* Debug */,
 				B9C20009302E000200000009 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0DE00070000000000000007 /* Build configuration list for PBXNativeTarget "ScanPasteTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DE00080000000000000008 /* Debug */,
+				C0DE00090000000000000009 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -189,6 +189,11 @@ h2 {
   font-weight: 760;
 }
 
+.kind {
+  padding-left: .65rem;
+  border-left: 1px solid var(--line);
+}
+
 time {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
@@ -229,17 +234,175 @@ button:disabled {
   min-width: 7rem;
 }
 
-.copy-item {
+.primary-action {
   display: block;
-  margin-left: auto;
   min-width: 6.5rem;
   color: white;
   border-color: transparent;
   background: var(--accent);
 }
 
-.copy-item:active {
+.primary-action:active {
   background: var(--accent-pressed);
+}
+
+.entry-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .65rem;
+}
+
+.image-preview {
+  position: relative;
+  width: 100%;
+  min-height: 8rem;
+  max-height: 24rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border-radius: .9rem;
+  background: rgba(23, 25, 29, .055);
+}
+
+.image-preview::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--muted);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+.image-preview:has(img[src])::before,
+.image-preview.failed::before {
+  display: none;
+}
+
+.image-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  object-fit: contain;
+}
+
+.asset-details {
+  margin: .65rem 0 .8rem;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.file-list {
+  border-top: 1px solid var(--line);
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.file-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.file-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .22rem;
+}
+
+.file-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .94rem;
+}
+
+.file-info span {
+  color: var(--muted);
+  font-size: .76rem;
+}
+
+.file-action {
+  flex: 0 0 auto;
+}
+
+.image-dialog {
+  width: min(92vw, 54rem);
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 1rem;
+  border: 0;
+  border-radius: 1.2rem;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, .28);
+}
+
+.image-dialog::backdrop {
+  background: rgba(15, 17, 20, .72);
+  backdrop-filter: blur(.35rem);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: .8rem;
+}
+
+.dialog-head > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}
+
+.dialog-head span,
+.dialog-hint {
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.dialog-close {
+  min-width: 2.65rem;
+  padding: 0;
+  font-size: 1.45rem;
+}
+
+.dialog-canvas {
+  height: min(65dvh, 42rem);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  border-radius: .8rem;
+  background: #e8e6e1;
+}
+
+.dialog-canvas img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  -webkit-touch-callout: default;
+}
+
+.dialog-hint {
+  margin: .75rem 0;
+  line-height: 1.45;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .65rem;
 }
 
 .copy-fallback {
@@ -345,6 +508,20 @@ footer {
 
   #refresh {
     min-width: 6.4rem;
+  }
+
+  .image-dialog {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    padding: .75rem;
+  }
+
+  .dialog-canvas {
+    height: 62dvh;
+  }
+
+  .dialog-actions > button {
+    flex: 1;
   }
 }
 
