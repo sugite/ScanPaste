@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f3ee">
+  <title>ScanPaste</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="boot" class="boot" aria-label="ScanPaste">
+    <span class="boot-mark">ScanPaste</span>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="app" hidden>
+    <header>
+      <div class="brand">ScanPaste</div>
+      <div class="connection">
+        <span class="dot"></span>
+        <span id="connection-label"></span>
+      </div>
+    </header>
+
+    <section class="intro">
+      <h1 id="heading"></h1>
+      <p id="lede" class="lede"></p>
+    </section>
+
+    <section class="history-shell" aria-labelledby="history-title">
+      <div class="history-head">
+        <h2 id="history-title"></h2>
+        <button id="refresh" type="button"></button>
+      </div>
+      <div id="history" class="history-list" aria-live="polite"></div>
+    </section>
+
+    <p id="message" class="message" role="status"></p>
+    <footer id="footer"></footer>
+  </main>
+</body>
+</html>

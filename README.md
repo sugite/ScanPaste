@@ -41,6 +41,7 @@ The Mac uses `NSPasteboard.changeCount` to detect changes while ScanPaste is run
 Each stored text item is limited to 1 MiB, and both the page and API responses disable caching. Local HTTP pages cannot consistently use the modern Clipboard API, so the page includes cross-browser copy fallbacks and a manual-copy fallback.
 
 The mobile page follows the browser's language preference. The macOS app follows the system language.
+The mobile UI is maintained as standalone bundle resources under `ScanPaste/Web`; `/api/config` supplies localized strings and runtime limits.
 
 ## Network and Security
 

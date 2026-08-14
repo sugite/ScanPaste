@@ -40,6 +40,7 @@ Mac 在 ScanPaste 运行期间通过 `NSPasteboard.changeCount` 发现剪贴板�
 每条文本的上限为 1 MiB，页面和接口响应均禁止缓存。本地 HTTP 页面无法稳定使用现代 Clipboard API，因此网页包含跨浏览器复制降级流程和手动复制兜底。
 
 移动网页根据浏览器语言显示英文或中文，macOS App 根据系统语言显示。
+移动网页作为独立资源维护在 `ScanPaste/Web`，由 `/api/config` 提供本地化文案和运行时限制。
 
 ## 网络与安全
 
