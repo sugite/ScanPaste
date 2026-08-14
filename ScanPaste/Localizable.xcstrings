@@ -193,13 +193,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reads the current text clipboard only when the mobile device taps “Refresh”"
+            "value" : "Keeps up to 10 text items in memory while ScanPaste runs"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只在移动设备点“刷新”时读取当前文本剪贴板"
+            "value" : "ScanPaste 运行期间仅在内存保留最近 10 条文本"
           }
         }
       }
@@ -261,13 +261,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the page and tap “Refresh” to read the current Mac clipboard"
+            "value" : "Open the page and tap “Refresh” to view the 10 most recent text items"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开网页后，点“刷新”读取 Mac 当前剪贴板"
+            "value" : "打开网页后，点“刷新”查看最近 10 条文本"
           }
         }
       }
@@ -448,13 +448,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Content is read only when you refresh. The current version transfers over the local network and stores no history."
+            "value" : "Up to 10 text items are kept in memory while ScanPaste runs and are cleared when the app quits. Transfers stay on the local network."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内容仅在你主动刷新时读取；当前版本只通过局域网传输，不保存历史。"
+            "value" : "ScanPaste 运行期间最多在内存保留 10 条文本，退出即清空；内容只通过局域网传输。"
           }
         }
       }
@@ -567,13 +567,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bring the current Mac text clipboard to a phone or tablet—no mobile app required."
+            "value" : "Bring your recent Mac text clipboard to a phone or tablet—no mobile app required."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不安装移动端 App，也能把 Mac 当前文本剪贴板带到手机或平板。"
+            "value" : "不安装移动端 App，也能把 Mac 最近的文本剪贴板带到手机或平板。"
           }
         }
       }
@@ -1046,13 +1046,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Local sharing sessions use a one-time random token and expire after 10 minutes. ScanPaste does not save clipboard history. Local-network transfers currently use HTTP; use ScanPaste only on trusted networks."
+            "value" : "Local sharing sessions use a one-time random token and expire after 10 minutes. ScanPaste keeps up to 10 text items in memory while running and clears them on quit. Local-network transfers currently use HTTP; use ScanPaste only on trusted networks."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本地分享会话使用一次性随机令牌，10 分钟后失效。ScanPaste 不保存剪贴板历史。当前局域网传输使用 HTTP，请仅在可信网络中使用。"
+            "value" : "本地分享会话使用一次性随机令牌，10 分钟后失效。ScanPaste 运行期间最多在内存保留 10 条文本，退出即清空。当前局域网传输使用 HTTP，请仅在可信网络中使用。"
           }
         }
       }
@@ -1352,13 +1352,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clipboard text exceeds 64 KB"
+            "value" : "Clipboard text exceeds 1 MiB"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "剪贴板文本超过 64 KB"
+            "value" : "剪贴板文本超过 1 MiB"
           }
         }
       }
@@ -1414,19 +1414,104 @@
         }
       }
     },
+    "web.history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent clipboard"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近剪贴板"
+          }
+        }
+      }
+    },
+    "web.empty_history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No text history yet. Copy text on your Mac while ScanPaste is running, then refresh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有文本记录。请在 ScanPaste 运行期间复制文本，然后刷新。"
+          }
+        }
+      }
+    },
+    "web.latest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新"
+          }
+        }
+      }
+    },
+    "web.copy_item" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制"
+          }
+        }
+      }
+    },
+    "web.copy_success_toast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制"
+          }
+        }
+      }
+    },
     "web.lede" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fetch only when you need it—no history stored. Tap Refresh, then copy to this device."
+            "value" : "Refresh to view up to 10 recent text items, then copy the one you need. History stays in Mac memory and clears on quit."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要时再读取，不保存历史。先点刷新获取当前剪贴板，再复制到此设备。"
+            "value" : "刷新可查看最近 10 条文本，再复制需要的一条。历史只保留在 Mac 内存中，退出即清空。"
           }
         }
       }
@@ -1471,13 +1556,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Latest text loaded."
+            "value" : "Recent clipboard updated."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已读取最新文本。"
+            "value" : "最近剪贴板已更新。"
           }
         }
       }

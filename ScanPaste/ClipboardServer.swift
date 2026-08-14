@@ -4,9 +4,16 @@ import Network
 import Security
 
 final class ClipboardServer: ObservableObject {
+    private struct ClipboardHistoryEntry: Codable {
+        let id: UUID
+        let text: String
+        let capturedAt: Date
+    }
+
     private struct ClipboardResponse: Codable {
         let ok: Bool
-        let text: String?
+        let entries: [ClipboardHistoryEntry]?
+        let warning: String?
         let error: String?
     }
 
@@ -17,12 +24,18 @@ final class ClipboardServer: ObservableObject {
     }
 
     private static let maximumHeaderSize = 16 * 1024
-    private static let maximumClipboardSize = 64 * 1024
+    private static let maximumClipboardSize = 1 * 1024 * 1024
+    private static let maximumHistoryCount = 10
+    private static let clipboardPollingInterval: TimeInterval = 3
     private static let sessionDuration: TimeInterval = 10 * 60
 
     private let queue = DispatchQueue(label: "com.sugite.ScanPaste.http-server")
     private var listener: NWListener?
     private var sessionID: UUID?
+    private var clipboardMonitor: Timer?
+    private var observedClipboardChangeCount = NSPasteboard.general.changeCount
+    private var clipboardHistory: [ClipboardHistoryEntry] = []
+    private var skippedOversizedClipboardItem = false
 
     @Published private(set) var status = L10n.string("server.status.not_sharing")
     @Published private(set) var isRunning = false
@@ -35,6 +48,20 @@ final class ClipboardServer: ObservableObject {
 
     var diagnosticText: String {
         diagnosticLines.joined(separator: "\n")
+    }
+
+    init() {
+        captureClipboardIfChanged(force: true)
+
+        let monitor = Timer(timeInterval: Self.clipboardPollingInterval, repeats: true) { [weak self] _ in
+            self?.captureClipboardIfChanged()
+        }
+        RunLoop.main.add(monitor, forMode: .common)
+        clipboardMonitor = monitor
+    }
+
+    deinit {
+        clipboardMonitor?.invalidate()
     }
 
     func startSharing(port: Int) {
@@ -234,14 +261,20 @@ final class ClipboardServer: ObservableObject {
                     return
                 }
 
-                let text = NSPasteboard.general.string(forType: .string) ?? ""
-                guard Data(text.utf8).count <= Self.maximumClipboardSize else {
-                    self.sendError(status: 413, message: webString("web.error.too_large"), over: connection)
-                    return
-                }
+                self.captureClipboardIfChanged()
+                let entries = self.clipboardHistory
 
                 self.requestCount += 1
-                self.sendJSON(ClipboardResponse(ok: true, text: text, error: nil), status: 200, over: connection)
+                self.sendJSON(
+                    ClipboardResponse(
+                        ok: true,
+                        entries: entries,
+                        warning: self.skippedOversizedClipboardItem ? webString("web.error.too_large") : nil,
+                        error: nil
+                    ),
+                    status: 200,
+                    over: connection
+                )
             }
         default:
             sendError(status: 404, message: webString("web.error.not_found"), over: connection)
@@ -312,7 +345,7 @@ final class ClipboardServer: ObservableObject {
         extraHeaders: [String: String] = [:]
     ) {
         sendJSON(
-            ClipboardResponse(ok: false, text: nil, error: message),
+            ClipboardResponse(ok: false, entries: nil, warning: nil, error: message),
             status: status,
             over: connection,
             extraHeaders: extraHeaders
@@ -326,7 +359,9 @@ final class ClipboardServer: ObservableObject {
         extraHeaders: [String: String] = [:]
     ) {
         do {
-            let body = try JSONEncoder().encode(value)
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            let body = try encoder.encode(value)
             sendHTTP(
                 status: status,
                 contentType: "application/json; charset=utf-8",
@@ -382,6 +417,31 @@ final class ClipboardServer: ObservableObject {
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
+    }
+
+    private func captureClipboardIfChanged(force: Bool = false) {
+        dispatchPrecondition(condition: .onQueue(.main))
+
+        let pasteboard = NSPasteboard.general
+        let changeCount = pasteboard.changeCount
+        guard force || changeCount != observedClipboardChangeCount else { return }
+        observedClipboardChangeCount = changeCount
+
+        skippedOversizedClipboardItem = false
+        guard let text = pasteboard.string(forType: .string), !text.isEmpty else { return }
+        guard Data(text.utf8).count <= Self.maximumClipboardSize else {
+            skippedOversizedClipboardItem = true
+            return
+        }
+
+        clipboardHistory.removeAll { $0.text == text }
+        clipboardHistory.insert(
+            ClipboardHistoryEntry(id: UUID(), text: text, capturedAt: Date()),
+            at: 0
+        )
+        if clipboardHistory.count > Self.maximumHistoryCount {
+            clipboardHistory.removeLast(clipboardHistory.count - Self.maximumHistoryCount)
+        }
     }
 
     private static func reasonPhrase(for status: Int) -> String {
@@ -485,31 +545,25 @@ private extension ClipboardServer {
         .brand { font-size: 1.05rem; font-weight: 720; letter-spacing: -.02em; }
         .connection { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .83rem; }
         .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 .28rem rgba(18, 133, 76, .11); }
-        .intro { padding: 3.4rem 0 1.35rem; }
+        .intro { padding: 2.8rem 0 1.5rem; }
         h1 { margin: 0; max-width: 18ch; font-size: clamp(2.35rem, 11vw, 4.5rem); line-height: .98; letter-spacing: -.065em; font-weight: 760; }
         .lede { margin: 1.1rem 0 0; max-width: 32rem; color: var(--muted); font-size: 1rem; line-height: 1.55; }
-        .clipboard {
-          flex: 1;
-          min-height: 15rem;
-          width: 100%;
-          resize: none;
-          border: 1px solid var(--line);
-          border-radius: 1.25rem;
-          padding: 1.15rem;
-          color: var(--ink);
-          background: rgba(255,255,255,.58);
-          box-shadow: 0 1.25rem 3rem rgba(32, 31, 28, .06);
-          font: 1.05rem/1.65 ui-monospace, "SFMono-Regular", Menlo, monospace;
-          outline: none;
-          -webkit-appearance: none;
-        }
-        .clipboard:focus { border-color: rgba(10, 115, 255, .55); box-shadow: 0 0 0 .25rem rgba(10, 115, 255, .11); }
-        .actions { display: grid; grid-template-columns: 1fr 1.35fr; gap: .75rem; padding-top: 1rem; }
+        .history-shell { flex: 1; }
+        .history-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; border-bottom: 1px solid var(--ink); }
+        h2 { margin: 0; font-size: .82rem; line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; }
+        .history-list { min-height: 12rem; }
+        .empty { padding: 3.5rem 1rem; color: var(--muted); text-align: center; line-height: 1.55; border-bottom: 1px solid var(--line); }
+        .history-item { padding: 1rem 0 1.1rem; border-bottom: 1px solid var(--line); animation: reveal .3s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--index) * 35ms); }
+        .history-item.latest { border-left: .2rem solid var(--accent); padding-left: .85rem; }
+        .history-meta { display: flex; align-items: center; gap: .65rem; margin-bottom: .65rem; color: var(--muted); font-size: .76rem; }
+        .badge { color: var(--accent); font-weight: 760; }
+        time { margin-left: auto; font-variant-numeric: tabular-nums; }
+        .history-text { margin: 0 0 .85rem; max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); font: .98rem/1.58 ui-monospace, "SFMono-Regular", Menlo, monospace; }
         button {
-          min-height: 3.45rem;
+          min-height: 2.65rem;
           border: 1px solid var(--line);
-          border-radius: 1rem;
-          padding: 0 1rem;
+          border-radius: .8rem;
+          padding: 0 .9rem;
           font: inherit;
           font-weight: 680;
           color: var(--ink);
@@ -521,17 +575,49 @@ private extension ClipboardServer {
         button:active { transform: scale(.975); }
         button.primary:active { background: var(--accent-pressed); }
         button:disabled { opacity: .42; }
+        #refresh { min-width: 7rem; }
+        .copy-item { display: block; margin-left: auto; min-width: 6.5rem; color: white; border-color: transparent; background: var(--accent); }
         .message { min-height: 2.8rem; margin: .85rem 0 0; color: var(--muted); font-size: .88rem; line-height: 1.45; }
         .message.success { color: var(--success); }
         .message.error { color: #bc3429; }
+        .toast {
+          position: fixed;
+          z-index: 20;
+          top: max(1rem, env(safe-area-inset-top));
+          left: 50%;
+          width: max-content;
+          max-width: calc(100% - 2rem);
+          padding: .72rem 1rem;
+          border-radius: 999px;
+          color: white;
+          background: rgba(23, 25, 29, .94);
+          box-shadow: 0 .8rem 2.2rem rgba(23, 25, 29, .2);
+          font-size: .88rem;
+          font-weight: 680;
+          line-height: 1.35;
+          text-align: center;
+          opacity: 0;
+          pointer-events: none;
+          transform: translate(-50%, -.65rem);
+          transition: opacity .18s ease, transform .22s cubic-bezier(.2, .8, .2, 1);
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast.error { background: rgba(140, 43, 36, .96); }
         footer { padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .76rem; line-height: 1.55; }
         .busy::after { content: ""; display: inline-block; width: .75rem; height: .75rem; margin-left: .5rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -.1rem; }
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes enter { from { opacity: 0; transform: translateY(.6rem); } }
+        @keyframes reveal { from { opacity: 0; transform: translateY(.35rem); } }
+        @media (max-width: 28rem) {
+          .intro { padding-top: 2.2rem; }
+          .history-head { align-items: flex-end; }
+          #refresh { min-width: 6.4rem; }
+        }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
       </style>
     </head>
     <body>
+      <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
       <main>
         <header>
           <div class="brand">ScanPaste</div>
@@ -541,29 +627,136 @@ private extension ClipboardServer {
           <h1>\#(html("web.heading"))</h1>
           <p class="lede">\#(html("web.lede"))</p>
         </section>
-        <textarea id="content" class="clipboard" readonly aria-label="\#(html("web.clipboard_label"))" placeholder="\#(html("web.placeholder"))"></textarea>
-        <div class="actions">
-          <button id="refresh" type="button">\#(html("web.refresh"))</button>
-          <button id="copy" class="primary" type="button" disabled>\#(html("web.copy"))</button>
-        </div>
+        <section class="history-shell" aria-labelledby="history-title">
+          <div class="history-head">
+            <h2 id="history-title">\#(html("web.history"))</h2>
+            <button id="refresh" type="button">\#(html("web.refresh"))</button>
+          </div>
+          <div id="history" class="history-list" aria-live="polite">
+            <div class="empty">\#(html("web.empty_history"))</div>
+          </div>
+        </section>
         <p id="message" class="message" role="status">\#(html("web.expiry_note"))</p>
         <footer>\#(html("web.footer"))</footer>
       </main>
       <script>
         const token = decodeURIComponent(location.hash.slice(1));
-        const content = document.getElementById('content');
+        const history = document.getElementById('history');
+        const historyTitle = document.getElementById('history-title');
         const refresh = document.getElementById('refresh');
-        const copy = document.getElementById('copy');
         const message = document.getElementById('message');
+        const toast = document.getElementById('toast');
+        const historyLabel = \#(script("web.history"));
+        let toastTimer;
 
         function report(text, kind = '') {
           message.textContent = text;
           message.className = 'message' + (kind ? ' ' + kind : '');
         }
 
+        function showToast(text, kind = 'success') {
+          clearTimeout(toastTimer);
+          toast.textContent = text;
+          toast.className = 'toast' + (kind === 'error' ? ' error' : '');
+          void toast.offsetWidth;
+          toast.classList.add('show');
+          toastTimer = setTimeout(() => toast.classList.remove('show'), kind === 'error' ? 5000 : 1800);
+        }
+
         if (!token) {
           report(\#(script("web.error.missing_token")), 'error');
           refresh.disabled = true;
+        }
+
+        function selectForManualCopy(node) {
+          const selection = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+
+        async function copyText(text, source) {
+          try {
+            if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              showToast(\#(script("web.copy_success_toast")));
+              return;
+            }
+
+            const fallback = document.createElement('textarea');
+            fallback.value = text;
+            fallback.setAttribute('readonly', '');
+            fallback.style.position = 'fixed';
+            fallback.style.bottom = '0';
+            fallback.style.opacity = '.01';
+            document.body.appendChild(fallback);
+            fallback.focus();
+            fallback.select();
+            fallback.setSelectionRange(0, text.length);
+            const copied = document.execCommand('copy');
+            fallback.remove();
+
+            if (copied) {
+              showToast(\#(script("web.copy_success_toast")));
+            } else {
+              selectForManualCopy(source);
+              showToast(\#(script("web.manual_copy")), 'error');
+            }
+          } catch (_) {
+            selectForManualCopy(source);
+            showToast(\#(script("web.manual_copy")), 'error');
+          }
+        }
+
+        function renderHistory(entries) {
+          history.replaceChildren();
+          historyTitle.textContent = historyLabel + ' · ' + entries.length + '/10';
+
+          if (!entries.length) {
+            const empty = document.createElement('div');
+            empty.className = 'empty';
+            empty.textContent = \#(script("web.empty_history"));
+            history.appendChild(empty);
+            return;
+          }
+
+          entries.forEach((entry, index) => {
+            const item = document.createElement('article');
+            item.className = 'history-item' + (index === 0 ? ' latest' : '');
+            item.style.setProperty('--index', index);
+
+            const meta = document.createElement('div');
+            meta.className = 'history-meta';
+
+            const position = document.createElement('span');
+            position.className = index === 0 ? 'badge' : '';
+            position.textContent = index === 0 ? \#(script("web.latest")) : '#' + (index + 1);
+            meta.appendChild(position);
+
+            const capturedAt = new Date(entry.capturedAt);
+            if (!Number.isNaN(capturedAt.getTime())) {
+              const time = document.createElement('time');
+              time.dateTime = entry.capturedAt;
+              time.textContent = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(capturedAt);
+              meta.appendChild(time);
+            }
+
+            const text = document.createElement('pre');
+            text.className = 'history-text';
+            text.tabIndex = 0;
+            text.textContent = entry.text || '';
+
+            const copyButton = document.createElement('button');
+            copyButton.type = 'button';
+            copyButton.className = 'copy-item';
+            copyButton.textContent = \#(script("web.copy_item"));
+            copyButton.addEventListener('click', () => copyText(entry.text || '', text));
+
+            item.append(meta, text, copyButton);
+            history.appendChild(item);
+          });
         }
 
         refresh.addEventListener('click', async () => {
@@ -578,39 +771,18 @@ private extension ClipboardServer {
             });
             const payload = await response.json();
             if (!response.ok || !payload.ok) throw new Error(payload.error || \#(script("web.error.read_failed")));
-            content.value = payload.text || '';
-            copy.disabled = false;
-            report(content.value ? \#(script("web.read_success")) : \#(script("web.empty")), 'success');
+            const entries = Array.isArray(payload.entries) ? payload.entries : [];
+            renderHistory(entries);
+            if (payload.warning) {
+              report(payload.warning, 'error');
+            } else {
+              report(entries.length ? \#(script("web.read_success")) : \#(script("web.empty")), 'success');
+            }
           } catch (error) {
             report(error.message || \#(script("web.error.connection_failed")), 'error');
           } finally {
             refresh.disabled = false;
             refresh.classList.remove('busy');
-          }
-        });
-
-        copy.addEventListener('click', async () => {
-          const text = content.value;
-          try {
-            if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
-              await navigator.clipboard.writeText(text);
-              report(\#(script("web.copied")), 'success');
-              return;
-            }
-
-            content.focus();
-            content.select();
-            content.setSelectionRange(0, text.length);
-            if (document.execCommand('copy')) {
-              report(\#(script("web.copied")), 'success');
-            } else {
-              report(\#(script("web.manual_copy")), 'error');
-            }
-          } catch (_) {
-            content.focus();
-            content.select();
-            content.setSelectionRange(0, text.length);
-            report(\#(script("web.manual_copy")), 'error');
           }
         });
       </script>
